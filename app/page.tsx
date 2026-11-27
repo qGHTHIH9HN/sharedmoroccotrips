@@ -1,6 +1,19 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import {
+  ArrowRight,
+  Mountain,
+  Tent,
+  Compass,
+  Sun,
+  Users,
+  MapPin,
+  Footprints,
+  CalendarDays,
+  ChevronDown,
+  Route,
+  HandHeart,
+} from "lucide-react";
 import {
   catalogue,
   image,
@@ -10,267 +23,484 @@ import {
   text,
   Row,
 } from "@/lib/content";
-const wrap = "mx-auto max-w-[1360px] px-6 sm:px-9 lg:px-12";
-function Mark() {
+const wrap = "mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14";
+const gold = "text-[#d8a54f]";
+const button =
+  "inline-flex items-center justify-center gap-5 rounded-sm border border-[#d7a14b] bg-linear-to-br from-[#cf9640] to-[#986022] px-6 py-3.5 text-xs font-bold tracking-wide text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d8a54f]";
+function Ornament() {
   return (
-    <svg
-      viewBox="0 0 80 36"
+    <div
       aria-hidden="true"
-      className="h-8 w-16 shrink-0 fill-none stroke-[#9e351a] stroke-[1.7]"
+      className="my-4 flex items-center gap-1 text-[#bd8638]"
     >
-      <path
-        d="M2 32 20 15l13 11M20 15l7 5L46 3l32 29"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+      <span className="h-px w-7 bg-current" />
+      <span className="size-1 rotate-45 border border-current" />
+      <span className="h-px w-10 bg-current" />
+    </div>
   );
 }
-function Card({ tour: s }: { tour: Row }) {
+function JourneyCard({ s }: { s: Row }) {
   return (
     <Link
       href={route(s)}
-      className="group block focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#9e351a]"
+      className="group overflow-hidden rounded-sm border border-[#b78539]/25 bg-[#281b10] transition hover:border-[#d8a54f]"
     >
-      <div className="relative mb-4 aspect-[1.05] overflow-hidden bg-[#e7dfd2]">
+      <div className="relative aspect-[1.75] overflow-hidden">
         <Image
-          src={
-            image(s.featured_image) ||
-            image("public/assets/images/intent/marrakech/sahara-morocco.jpg")
-          }
+          src={image(s.featured_image)}
           alt={s.title}
           fill
-          sizes="(max-width:640px) 100vw,33vw"
-          className="object-cover transition duration-700 group-hover:scale-[1.035]"
+          sizes="(max-width:768px) 100vw, 30vw"
+          className="object-cover transition duration-700 group-hover:scale-105"
         />
       </div>
-      <p className="mb-2 font-sans text-[10px] font-medium tracking-[0.06em] text-[#9e351a] uppercase">
-        {s.duration} ·{" "}
-        {s.group_type === "group"
-          ? "Shared group"
-          : s.group_type === "private"
-            ? "Private tour"
-            : "Morocco experience"}
-      </p>
-      <h3 className="mb-2 font-serif text-[29px] leading-[1.07] tracking-[-0.02em] text-[#37180f] transition group-hover:text-[#9e351a] lg:text-[32px]">
-        {s.title}
-      </h3>
-      <p className="mb-3 line-clamp-3 font-serif text-[19px] leading-[1.2] text-[#4c3429]">
-        {text(s.excerpt)}
-      </p>
-      <div className="mb-4 flex items-baseline gap-1.5 font-sans text-[10px] text-[#795e4c]">
-        {hasPrice(s) && <span>From</span>}
-        <strong className="font-medium text-[#9e351a]">{money(s)}</strong>
-        {hasPrice(s) && <span>per person</span>}
+      <div className="p-5">
+        <p className="mb-2 flex items-center gap-2 text-[11px] text-[#d7bb8a]">
+          <CalendarDays className="size-3" />
+          {s.duration}
+        </p>
+        <h3 className="font-serif text-2xl leading-tight text-[#fff4df]">
+          {s.title}
+        </h3>
+        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#d3c2aa]">
+          {text(s.excerpt)}
+        </p>
+        <div className="mt-5 flex items-center justify-between gap-3 text-xs text-[#e7b65f]">
+          <span className="inline-flex items-center gap-2">
+            VIEW JOURNEY <ArrowRight className="size-3.5" />
+          </span>
+          <span>
+            {hasPrice(s) && "From "}
+            {money(s)}
+          </span>
+        </div>
       </div>
-      <span className="inline-flex items-center gap-3 font-serif text-[21px] text-[#9e351a]">
-        Discover the journey
-        <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-      </span>
     </Link>
   );
 }
 export default async function Home() {
   const c = await catalogue();
-  const slugs = [
+  const selected = [
     "shared-marrakech-merzouga-desert-tour-3-days",
-    "shared-essaouira-day-trip-marrakech-camel-ride",
+    "shared-imlil-atlas-mountains-day-trip-marrakech-camel",
     "shared-marrakech-erg-chigaga-desert-tour-3-days",
-  ];
-  const selected = slugs
+  ]
     .map((slug) => c.services.find((s) => s.slug === slug))
-    .filter((s) => s !== undefined);
+    .filter((s): s is Row => !!s);
+  const posts = c.posts.filter((p) => image(p.featured_image)).slice(0, 4);
+  const benefits = [
+    {
+      Icon: Mountain,
+      title: "Remarkable landscapes",
+      description: "Mountain valleys, desert dunes and the Atlantic coast.",
+    },
+    {
+      Icon: Tent,
+      title: "A different rhythm",
+      description: "Time for the road, the scenery and the people you meet.",
+    },
+    {
+      Icon: HandHeart,
+      title: "A local welcome",
+      description: "Discover Morocco with a team who calls it home.",
+    },
+    {
+      Icon: Compass,
+      title: "Your kind of journey",
+      description: "Shared departures and private options to suit your plans.",
+    },
+  ];
+  const faqs = [
+    [
+      "Is every journey a trek?",
+      "Our catalogue includes shared desert tours, mountain day trips, activities and longer circuits. Check each itinerary for walking time and transport before choosing.",
+    ],
+    [
+      "Can I travel on my own?",
+      "Yes. You can enquire about joining a shared departure. Our team will confirm availability, room arrangements and any supplements for your dates.",
+    ],
+    [
+      "What should I pack?",
+      "Bring comfortable shoes, sun protection, a reusable water bottle and layers for cool evenings. Mountain and desert trips need different equipment; ask us for advice for your route and season.",
+    ],
+    [
+      "What is included in the price?",
+      "Inclusions vary by itinerary. Each tour page lists its accommodation, meals, transport and activities, together with exclusions and optional upgrades.",
+    ],
+    [
+      "When is the best time to go?",
+      "Spring and autumn are popular for desert journeys. Mountain conditions depend on altitude and season. Share your dates and we will help you choose an appropriate route.",
+    ],
+  ];
   return (
-    <div className="bg-[#f7f0e4] font-serif text-[#37180f]">
-      <header className="border-b border-[#9e351a]/10">
+    <div className="bg-[#201409] font-sans text-[#f6ead4] selection:bg-[#b88437] selection:text-white">
+      <header className="border-b border-[#d8a54f]/25 bg-[#21170e]">
         <div
           className={
-            wrap +
-            " flex min-h-[76px] flex-wrap items-center justify-between gap-x-5 gap-y-3 py-3"
+            wrap + " flex flex-wrap items-center justify-between gap-4 py-5"
           }
         >
-          <Link
-            href="/"
-            aria-label="Shared Morocco Trips home"
-            className="flex items-center gap-3"
-          >
-            <Mark />
-            <span className="text-[23px] leading-none sm:text-[27px]">
-              Shared Morocco Trips
+          <Link href="/" className="flex items-center gap-3">
+            <Mountain className="size-10 text-[#d8a54f]" strokeWidth={1} />
+            <span className="font-serif text-2xl leading-none">
+              Shared Morocco
+              <span className="mt-1 block font-sans text-[9px] tracking-[.32em] text-[#d8a54f] uppercase">
+                Journeys with a local soul
+              </span>
             </span>
           </Link>
           <nav
             aria-label="Homepage navigation"
-            className="hidden items-center gap-10 text-[20px] md:flex"
+            className="flex gap-5 text-xs sm:gap-8"
           >
-            <a href="#journeys" className="hover:text-[#9e351a]">
-              Our journeys
-            </a>
-            <a href="#local-team" className="hover:text-[#9e351a]">
-              Our team
-            </a>
-            <Link href="/contact-us" className="hover:text-[#9e351a]">
-              Contact
-            </Link>
+            <a href="#journeys">Our journeys</a>
+            <a href="#stories">Travel guides</a>
+            <Link href="/contact-us">Contact</Link>
           </nav>
           <Link
             href="/contact-us"
-            className="inline-flex items-center gap-3 rounded-md border border-[#9e351a] px-4 py-2 text-[18px] text-[#9e351a] transition hover:bg-[#9e351a] hover:text-[#f7f0e4] sm:px-5"
+            className="hidden border border-[#b78539]/60 px-5 py-2.5 text-xs text-[#e4ba78] lg:block"
           >
-            Plan my journey
-            <ArrowUpRight className="size-4" />
+            Plan your adventure ↗
           </Link>
-          <nav
-            aria-label="Mobile homepage navigation"
-            className="flex w-full justify-center gap-9 border-t border-[#9e351a]/10 pt-3 text-[18px] md:hidden"
-          >
-            <a href="#journeys">Our journeys</a>
-            <a href="#local-team">Our team</a>
-            <Link href="/contact-us">Contact</Link>
-          </nav>
         </div>
       </header>
       <main id="main" className="pb-0!">
-        <section className="relative flex min-h-[520px] items-center overflow-hidden bg-[#4b2411] sm:min-h-[570px]">
+        <section className="relative isolate flex min-h-[650px] items-center overflow-hidden sm:min-h-[660px]">
           <Image
-            src={
-              image("public/assets/images/intent/marrakech/sahara-morocco.jpg")
-            }
-            alt="Evening light across the dunes of the Moroccan Sahara"
+            src={image(
+              "assets/uploads/services/mtm_tour_1c9a67d44c13ee5a137c94dd26835238_1792799292_59737303.webp",
+            )}
+            alt="Mountain villages and terraced valleys in Morocco’s High Atlas"
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[65%_50%]"
+            className="-z-20 object-cover object-[65%_center]"
           />
-          <div className="absolute inset-0 bg-linear-to-r from-[#271207]/85 via-[#391a09]/35 to-transparent" />
-          <div className="absolute inset-0 bg-linear-to-t from-[#2d1305]/35 to-transparent" />
-          <div className={wrap + " relative w-full py-12 text-[#fff8ee]"}>
-            <p className="mb-6 font-sans text-[10px] font-medium tracking-[0.28em] uppercase sm:text-xs">
-              Sahara · Atlas · Atlantic coast
-            </p>
-            <h1 className="mb-6! max-w-2xl font-serif! text-[78px]! font-normal! leading-[0.83]! tracking-[-0.02em]! text-[#fff8ee] sm:text-[106px]! lg:text-[126px]!">
-              Morocco,
+          <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#160e07]/95 via-[#241509]/65 to-[#241509]/10" />
+          <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#201409]/70 to-transparent" />
+          <div className={wrap + " py-14"}>
+            <div className="mb-6 inline-flex items-center gap-2 border-y border-[#b98537]/60 py-2 text-[10px] tracking-[.16em] uppercase">
+              <Compass className="size-3 text-[#d8a54f]" />
+              Morocco, beyond the ordinary
+            </div>
+            <h1 className="max-w-3xl font-serif! text-[52px]! leading-[.96]! font-semibold! tracking-[-.025em]! text-[#fff3df] sm:text-[76px]!">
+              Follow the ancient paths.
               <br />
-              <span className="italic text-[#ef9f64]">together.</span>
+              <span className="text-[#e3b770]">Share the adventure.</span>
             </h1>
-            <p className="mb-6 max-w-[490px] font-serif text-[23px] leading-[1.18] text-[#fff8ee] sm:text-[27px]">
-              From the Sahara dunes to the Atlantic coast,
-              <br className="hidden sm:block" /> discover Morocco with a local
-              team.
+            <Ornament />
+            <p className="max-w-lg text-base leading-relaxed text-[#f2e2cb] sm:text-lg">
+              From Atlas mountain villages to the open Sahara, discover the
+              landscapes and local encounters that make Morocco unforgettable.
             </p>
-            <a
-              href="#journeys"
-              className="inline-flex items-center gap-4 rounded-sm bg-[#f7f0e4] px-6 py-3 font-serif text-[23px] text-[#37180f] transition hover:bg-white"
-            >
-              Discover our journeys
-              <ArrowDown className="size-4" />
+            <div className="my-7 flex max-w-xl flex-wrap gap-x-7 gap-y-4 text-xs text-[#f6e5c9]">
+              {[
+                [Footprints, "Mountain trails"],
+                [Tent, "Desert nights"],
+                [Users, "Shared journeys"],
+              ].map(([Icon, label]) => {
+                const I = Icon as typeof Tent;
+                return (
+                  <span key={String(label)} className="flex items-center gap-2">
+                    <I className="size-6 text-[#d8a54f]" strokeWidth={1.3} />
+                    {String(label)}
+                  </span>
+                );
+              })}
+            </div>
+            <a href="#journeys" className={button}>
+              EXPLORE OUR JOURNEYS <ArrowRight className="size-4" />
             </a>
+            <p className="mt-6 text-xs text-[#ddc8a9]">
+              Local knowledge. Real places. Good company.
+            </p>
+          </div>
+          <div className="absolute top-8 right-10 hidden size-28 rotate-12 items-center justify-center rounded-full border border-[#d8a54f]/60 bg-[#241608]/80 text-center lg:flex">
+            <div>
+              <Mountain
+                className="mx-auto mb-1 size-9 text-[#d8a54f]"
+                strokeWidth={1}
+              />
+              <span className="text-[10px] tracking-[.2em] text-[#f0d4a3]">
+                MOROCCO
+                <br />
+                LOCAL SOUL
+              </span>
+            </div>
           </div>
         </section>
-        <div className="border-b border-[#a88a6b]/50">
+        <div className="border-y border-[#b78539]/25 bg-[#2e2114]">
           <div
             className={
               wrap +
-              " grid gap-4 py-5 text-center font-serif text-[21px] leading-none sm:grid-cols-3 sm:gap-0 sm:text-[23px]"
+              " grid grid-cols-2 gap-5 py-6 text-xs text-[#f0d7ac] md:grid-cols-4"
             }
           >
-            <span className="sm:border-r sm:border-[#a88a6b]">
-              Local Moroccan team
-            </span>
-            <span className="sm:border-r sm:border-[#a88a6b]">
-              Shared tours & private options
-            </span>
-            <span>Sahara, cities & coast</span>
+            {[
+              [MapPin, "Local Moroccan team"],
+              [Users, "Shared & private options"],
+              [Route, "Sahara, Atlas & coast"],
+              [Compass, "Help choosing your route"],
+            ].map(([Icon, label]) => {
+              const I = Icon as typeof Tent;
+              return (
+                <div
+                  key={String(label)}
+                  className="flex items-center justify-center gap-3"
+                >
+                  <I className="size-6 shrink-0" strokeWidth={1.3} />
+                  {String(label)}
+                </div>
+              );
+            })}
           </div>
         </div>
-        <section
-          id="journeys"
-          className={wrap + " scroll-mt-6 pt-10 pb-12 sm:pt-12 sm:pb-14"}
-        >
-          <h2 className="mb-8! font-serif! text-[43px]! font-normal! leading-[0.97]! tracking-[-0.025em]! text-[#37180f] sm:text-[62px]!">
-            Choose your{" "}
-            <span className="italic text-[#9e351a]">next journey.</span>
-          </h2>
-          <div className="grid gap-10 md:grid-cols-3 md:gap-5">
-            {selected.map((s) => (
-              <Card tour={s} key={s.id} />
+        <section className="bg-[#f2e8d7] text-[#382515]">
+          <div
+            className={
+              wrap +
+              " grid gap-9 py-14 lg:grid-cols-[1.4fr_repeat(4,1fr)] lg:gap-6"
+            }
+          >
+            <div>
+              <p className="text-xs font-bold tracking-wider text-[#a76a23]">
+                WHY MOROCCO
+              </p>
+              <h2 className="mt-3 font-serif! text-4xl! leading-none! font-semibold!">
+                More than a place.
+                <br />A way of life.
+              </h2>
+              <Ornament />
+              <p className="max-w-sm text-sm leading-relaxed">
+                Winding village paths, tea poured slowly, the hush of the dunes.
+                Find a journey that brings you closer.
+              </p>
+            </div>
+            {benefits.map(({ Icon, title, description }) => (
+              <div
+                key={title}
+                className="border-t border-[#aa7941]/35 pt-6 lg:border-t-0 lg:border-l lg:pl-6"
+              >
+                <Icon className="mb-5 size-12 text-[#82572c]" strokeWidth={1} />
+                <h3 className="mb-3 text-xs font-bold leading-relaxed uppercase">
+                  {title}
+                </h3>
+                <p className="text-sm leading-relaxed">{description}</p>
+              </div>
             ))}
           </div>
-          <div className="mt-9 text-center">
+        </section>
+        <section id="journeys" className={wrap + " scroll-mt-6 py-14"}>
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className={gold + " text-[10px] tracking-[.2em] uppercase"}>
+                Find your next story
+              </p>
+              <h2 className="mt-2 font-serif! text-4xl! text-[#fff0d6] sm:text-5xl!">
+                From the mountains to the dunes
+              </h2>
+            </div>
             <Link
               href="/tours"
-              className="inline-flex items-center gap-5 border-b border-[#9e351a]/40 pb-2 font-serif text-[21px] text-[#9e351a]"
+              className="inline-flex items-center gap-3 text-xs text-[#e4ba78]"
             >
-              Explore all tours & experiences
-              <ArrowRight className="size-4" />
+              ALL TOURS <ArrowRight className="size-4" />
             </Link>
           </div>
-        </section>
-        <section
-          id="local-team"
-          className="scroll-mt-6 bg-[#454737] text-[#fcf6e9]"
-        >
-          <div
-            className={
-              wrap +
-              " grid items-center gap-7 py-9 md:grid-cols-[1fr_1fr] md:gap-16 md:py-10"
-            }
-          >
-            <h2 className="mb-0! font-serif! text-[45px]! font-normal! leading-[0.94]! tracking-[-0.02em]! text-[#fcf6e9] sm:text-[60px]!">
-              With the people
-              <br />
-              who call it <span className="italic text-[#efa267]">home.</span>
-            </h2>
-            <p className="font-serif text-[24px] leading-[1.16] text-[#fcf6e9] md:border-l md:border-[#d5c9ad]/70 md:py-3 md:pl-14">
-              Local knowledge, a personal welcome and thoughtfully planned
-              routes—for a journey through Morocco that feels human from the
-              start.
-            </p>
+          <div className="grid gap-8 lg:grid-cols-[1fr_240px]">
+            <div className="grid gap-5 md:grid-cols-3">
+              {selected.map((s) => (
+                <JourneyCard key={s.id} s={s} />
+              ))}
+            </div>
+            <aside className="border-t border-[#b78539]/30 pt-6 lg:border-t-0 lg:border-l lg:pt-1 lg:pl-7">
+              <h3 className="text-xs font-bold tracking-wide">
+                BEFORE YOU BOOK
+              </h3>
+              <Ornament />
+              <ul className="space-y-5 text-sm text-[#e8d2b0]">
+                {[
+                  "Read the day-by-day route",
+                  "Compare rooms and camp options",
+                  "Check meals and activities",
+                  "Confirm your departure date",
+                ].map((t) => (
+                  <li key={t} className="flex gap-3">
+                    <Compass
+                      className="size-5 shrink-0 text-[#d8a54f]"
+                      strokeWidth={1.2}
+                    />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-xs leading-relaxed text-[#bda98c]">
+                Each journey has its own inclusions. See the tour page for the
+                full details.
+              </p>
+              <Link href="/tours" className={button + " mt-7 w-full"}>
+                SEE ALL TOURS <ArrowRight className="size-4" />
+              </Link>
+            </aside>
           </div>
         </section>
-        <section className={wrap + " py-10 text-center sm:py-12"}>
-          <h2 className="mb-6! font-serif! text-[42px]! font-normal! leading-none! tracking-[-0.025em]! text-[#37180f] sm:text-[59px]!">
-            Shall we plan your journey?
-          </h2>
-          <Link
-            href="/contact-us"
-            className="inline-flex items-center gap-4 rounded-sm bg-[#a43617] px-9 py-3 font-serif text-[24px] leading-none text-[#fff7ec] transition hover:bg-[#85280f]"
+        <section className="bg-[#efe2cb] text-[#382515]">
+          <div
+            className={wrap + " grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4"}
           >
-            Contact our team
-            <ArrowUpRight className="size-4" />
-          </Link>
+            {[
+              {
+                Icon: Users,
+                title: "WHO IS IT FOR?",
+                body: "Solo travellers, couples, friends and families. Choose a shared journey or ask about a private route.",
+              },
+              {
+                Icon: Sun,
+                title: "WHEN TO TRAVEL",
+                body: "Desert, mountains and coast each have their own seasons. Choose your route around your dates.",
+              },
+              {
+                Icon: Footprints,
+                title: "FIND YOUR PACE",
+                body: "Sightseeing by road, village walks or a mountain day trip. Check the activity level of your itinerary.",
+              },
+              {
+                Icon: Tent,
+                title: "NIGHTS IN MOROCCO",
+                body: "From guesthouses to desert camps, explore the accommodation listed for your chosen journey.",
+              },
+            ].map(({ Icon, title, body }) => (
+              <div key={title} className="flex gap-4">
+                <Icon
+                  className="size-9 shrink-0 text-[#926531]"
+                  strokeWidth={1}
+                />
+                <div>
+                  <h3 className="mb-3 text-xs font-bold">{title}</h3>
+                  <p className="text-sm leading-relaxed">{body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section id="stories" className={wrap + " scroll-mt-6 py-14"}>
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className={gold + " text-[10px] tracking-[.2em] uppercase"}>
+                A little knowledge goes a long way
+              </p>
+              <h2 className="mt-2 font-serif! text-4xl! text-[#fff0d6]">
+                Travel guides & stories
+              </h2>
+            </div>
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-3 text-xs text-[#e4ba78]"
+            >
+              ALL ARTICLES <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {posts.map((p) => (
+              <Link
+                key={p.id}
+                href={"/blog/" + encodeURIComponent(p.slug)}
+                className="group overflow-hidden rounded-sm border border-[#b78539]/30"
+              >
+                <div className="relative aspect-[1.7] overflow-hidden">
+                  <Image
+                    src={image(p.featured_image)}
+                    alt={p.title}
+                    fill
+                    sizes="(max-width:640px) 100vw, 25vw"
+                    className="object-cover transition duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-4">
+                  <h3 className="min-h-16 text-sm leading-relaxed text-[#fff0d6]">
+                    {p.title}
+                  </h3>
+                  <span className="mt-4 inline-flex items-center gap-2 text-[10px] tracking-wider text-[#d8a54f]">
+                    READ THE GUIDE <ArrowRight className="size-3" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section className="bg-[#f2e8d7] text-[#382515]">
+          <div className={wrap + " grid gap-10 py-12 lg:grid-cols-[1fr_1.2fr]"}>
+            <div>
+              <p className="text-xs font-bold tracking-wide">
+                YOUR QUESTIONS, ANSWERED
+              </p>
+              <h2 className="mt-3 font-serif! text-4xl!">
+                Before the adventure
+              </h2>
+              <Ornament />
+              {faqs.map(([q, a]) => (
+                <details key={q} className="group border-b border-[#b58c58]/30">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-4 text-sm font-medium">
+                    {q}
+                    <ChevronDown className="size-4 shrink-0 transition group-open:rotate-180" />
+                  </summary>
+                  <p className="pb-5 text-sm leading-relaxed text-[#6b5034]">
+                    {a}
+                  </p>
+                </details>
+              ))}
+            </div>
+            <div className="relative isolate flex min-h-[420px] items-end overflow-hidden rounded-sm p-7 text-[#fff0d6] sm:p-10">
+              <Image
+                src={image(
+                  "public/assets/images/intent/marrakech/sahara-morocco.jpg",
+                )}
+                alt="Soft evening light over Moroccan Sahara dunes"
+                fill
+                sizes="(max-width:1024px) 100vw, 50vw"
+                className="-z-20 object-cover"
+              />
+              <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#201409] via-[#201409]/50 to-transparent" />
+              <div>
+                <Tent className="mb-5 size-12 text-[#e4ba78]" strokeWidth={1} />
+                <h2 className="max-w-sm font-serif! text-4xl! leading-none! text-[#ffe5b6] sm:text-5xl!">
+                  Your next adventure
+                  <br />
+                  starts here.
+                </h2>
+                <p className="my-5 max-w-xs text-sm leading-relaxed">
+                  Tell us when you’re coming, who you’re travelling with and
+                  what you’d love to see.
+                </p>
+                <Link href="/contact-us" className={button}>
+                  PLAN WITH OUR LOCAL TEAM <ArrowRight className="size-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
-      <footer className={wrap}>
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-6 border-t border-[#a88a6b]/60 py-5">
-          <Link href="/" className="flex items-center gap-3 text-[21px]">
-            <Mark />
-            Shared Morocco Trips
-          </Link>
-          <nav
-            aria-label="Footer navigation"
-            className="flex gap-6 text-[18px]"
-          >
-            <a href="#journeys">Our journeys</a>
-            <a href="#local-team">Our team</a>
-            <Link href="/contact-us">Contact</Link>
-          </nav>
-          <Link
-            href="/contact-us"
-            className="inline-flex items-center gap-3 rounded-md border border-[#9e351a] px-4 py-2 text-[18px] text-[#9e351a]"
-          >
-            Plan my journey
-            <ArrowUpRight className="size-3.5" />
-          </Link>
-        </div>
-        <div className="flex flex-wrap justify-between gap-4 pb-5 font-sans text-[9px] text-[#8a705a]">
-          <span>© {new Date().getFullYear()} Shared Morocco Trips</span>
-          <div className="flex gap-4">
-            <Link href="/privacy-policy">Privacy</Link>
-            <Link href="/terms-and-conditions">Terms</Link>
-            <Link href="/cancellation-policy">Cancellation</Link>
-          </div>
-        </div>
+      <footer
+        className={
+          wrap +
+          " flex flex-wrap items-center justify-between gap-6 py-8 text-xs text-[#c9ae86]"
+        }
+      >
+        <Link
+          href="/"
+          className="flex items-center gap-3 font-serif text-xl text-[#f3dfbc]"
+        >
+          <Mountain className="size-7 text-[#d8a54f]" strokeWidth={1} />
+          Shared Morocco Trips
+        </Link>
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-5">
+          <Link href="/tours">All tours</Link>
+          <Link href="/contact-us">Contact</Link>
+          <Link href="/privacy-policy">Privacy</Link>
+          <Link href="/terms-and-conditions">Terms</Link>
+        </nav>
+        <span>© {new Date().getFullYear()} Shared Morocco Trips</span>
       </footer>
     </div>
   );
