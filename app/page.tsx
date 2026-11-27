@@ -91,28 +91,30 @@ export default async function Home() {
   const posts = c.posts.filter((p) => image(p.featured_image)).slice(0, 4);
   const benefits = [
     {
-      Icon: Mountain,
-      kind: "mountains" as const,
-      title: "Remarkable landscapes",
-      description: "Mountain valleys, desert dunes and the Atlantic coast.",
-    },
-    {
-      Icon: Tent,
-      kind: "camp" as const,
-      title: "A different rhythm",
-      description: "Time for the road, the scenery and the people you meet.",
-    },
-    {
-      Icon: HandHeart,
-      kind: "nomad" as const,
-      title: "A local welcome",
-      description: "Discover Morocco with a team who calls it home.",
-    },
-    {
-      Icon: Compass,
       kind: "hiking" as const,
-      title: "Your kind of journey",
-      description: "Shared departures and private options to suit your plans.",
+      title: "Hiking & village walks",
+      description: "Follow mountain paths and explore villages on foot.",
+    },
+    {
+      kind: "mountains" as const,
+      title: "Atlas mountains",
+      description:
+        "Discover high valleys, terraced slopes and mountain scenery.",
+    },
+    {
+      kind: "nomad" as const,
+      title: "Nomadic traditions",
+      description: "Tea, conversation and a welcome rooted in the Sahara.",
+    },
+    {
+      kind: "camel" as const,
+      title: "Camel journeys",
+      description: "Experience the dunes at the gentle pace of a camel ride.",
+    },
+    {
+      kind: "camp" as const,
+      title: "Desert camps",
+      description: "Discover the camp stays offered on our desert itineraries.",
     },
   ];
   const faqs = [
@@ -270,11 +272,10 @@ export default async function Home() {
         <section className="bg-[#f2e8d7] text-[#382515]">
           <div
             className={
-              wrap +
-              " grid gap-9 py-14 lg:grid-cols-[1.4fr_repeat(4,1fr)] lg:gap-6"
+              wrap + " grid gap-9 py-14 sm:grid-cols-2 lg:grid-cols-5 lg:gap-7"
             }
           >
-            <div>
+            <div className="sm:col-span-2 lg:col-span-5 lg:mb-2">
               <p className="text-xs font-bold tracking-wider text-[#a76a23]">
                 WHY MOROCCO
               </p>
@@ -283,7 +284,7 @@ export default async function Home() {
                 <br />A way of life.
               </h2>
               <Ornament />
-              <p className="max-w-sm text-sm leading-relaxed">
+              <p className="max-w-2xl text-sm leading-relaxed">
                 Winding village paths, tea poured slowly, the hush of the dunes.
                 Find a journey that brings you closer.
               </p>
@@ -291,11 +292,11 @@ export default async function Home() {
             {benefits.map(({ kind, title, description }) => (
               <div
                 key={title}
-                className="border-t border-[#aa7941]/35 pt-6 lg:border-t-0 lg:border-l lg:pl-6"
+                className="group border-t border-[#aa7941]/35 pt-5 text-center"
               >
                 <AdventureIcon
                   kind={kind}
-                  className="mb-5 size-20 text-[#82572c]"
+                  className="mx-auto mb-5 h-36 w-full max-w-48"
                 />
                 <h3 className="mb-3 text-xs font-bold leading-relaxed uppercase">
                   {title}
