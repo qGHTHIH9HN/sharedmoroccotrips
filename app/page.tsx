@@ -1,3 +1,4 @@
+import AdventureIcon from "@/components/AdventureIcon";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -91,21 +92,25 @@ export default async function Home() {
   const benefits = [
     {
       Icon: Mountain,
+      kind: "mountains" as const,
       title: "Remarkable landscapes",
       description: "Mountain valleys, desert dunes and the Atlantic coast.",
     },
     {
       Icon: Tent,
+      kind: "camp" as const,
       title: "A different rhythm",
       description: "Time for the road, the scenery and the people you meet.",
     },
     {
       Icon: HandHeart,
+      kind: "nomad" as const,
       title: "A local welcome",
       description: "Discover Morocco with a team who calls it home.",
     },
     {
       Icon: Compass,
+      kind: "hiking" as const,
       title: "Your kind of journey",
       description: "Shared departures and private options to suit your plans.",
     },
@@ -141,7 +146,10 @@ export default async function Home() {
           }
         >
           <Link href="/" className="flex items-center gap-3">
-            <Mountain className="size-10 text-[#d8a54f]" strokeWidth={1} />
+            <AdventureIcon
+              kind="mountains"
+              className="size-12 text-[#d8a54f]"
+            />
             <span className="font-serif text-2xl leading-none">
               Shared Morocco
               <span className="mt-1 block font-sans text-[9px] tracking-[.32em] text-[#d8a54f] uppercase">
@@ -195,19 +203,22 @@ export default async function Home() {
               landscapes and local encounters that make Morocco unforgettable.
             </p>
             <div className="my-7 flex max-w-xl flex-wrap gap-x-7 gap-y-4 text-xs text-[#f6e5c9]">
-              {[
-                [Footprints, "Mountain trails"],
-                [Tent, "Desert nights"],
-                [Users, "Shared journeys"],
-              ].map(([Icon, label]) => {
-                const I = Icon as typeof Tent;
-                return (
-                  <span key={String(label)} className="flex items-center gap-2">
-                    <I className="size-6 text-[#d8a54f]" strokeWidth={1.3} />
-                    {String(label)}
-                  </span>
-                );
-              })}
+              {(
+                [
+                  ["hiking", "Mountain trails"],
+                  ["nomad", "Nomadic life"],
+                  ["camel", "Camel journeys"],
+                  ["camp", "Desert nights"],
+                ] as const
+              ).map(([kind, label]) => (
+                <span key={kind} className="flex items-center gap-2">
+                  <AdventureIcon
+                    kind={kind}
+                    className="size-12 text-[#d8a54f]"
+                  />
+                  {label}
+                </span>
+              ))}
             </div>
             <a href="#journeys" className={button}>
               EXPLORE OUR JOURNEYS <ArrowRight className="size-4" />
@@ -277,12 +288,15 @@ export default async function Home() {
                 Find a journey that brings you closer.
               </p>
             </div>
-            {benefits.map(({ Icon, title, description }) => (
+            {benefits.map(({ kind, title, description }) => (
               <div
                 key={title}
                 className="border-t border-[#aa7941]/35 pt-6 lg:border-t-0 lg:border-l lg:pl-6"
               >
-                <Icon className="mb-5 size-12 text-[#82572c]" strokeWidth={1} />
+                <AdventureIcon
+                  kind={kind}
+                  className="mb-5 size-20 text-[#82572c]"
+                />
                 <h3 className="mb-3 text-xs font-bold leading-relaxed uppercase">
                   {title}
                 </h3>
@@ -463,7 +477,10 @@ export default async function Home() {
               />
               <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#201409] via-[#201409]/50 to-transparent" />
               <div>
-                <Tent className="mb-5 size-12 text-[#e4ba78]" strokeWidth={1} />
+                <AdventureIcon
+                  kind="camp"
+                  className="mb-5 size-20 text-[#e4ba78]"
+                />
                 <h2 className="max-w-sm font-serif! text-4xl! leading-none! text-[#ffe5b6] sm:text-5xl!">
                   Your next adventure
                   <br />
