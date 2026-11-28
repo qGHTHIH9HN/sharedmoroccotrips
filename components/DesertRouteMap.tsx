@@ -1,4 +1,5 @@
 "use client";
+import { useTrekTranslation } from "./TrekLanguage";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -99,6 +100,7 @@ const initialCamera: Camera = {
   zoom: 11,
 };
 export default function DesertRouteMap() {
+ const {t,number}=useTrekTranslation();
   const host = useRef<HTMLDivElement>(null),
     map = useRef<MapApi | null>(null),
     clock = useRef(0),
@@ -321,15 +323,15 @@ export default function DesertRouteMap() {
     >
       <div className="mx-auto max-w-7xl px-6 pt-4 pb-7 sm:px-10">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <h2 className="font-serif text-4xl sm:text-5xl">Follow your journey.</h2>
-          <p className="max-w-lg text-base leading-7 text-[#6b5945]">Explore each day of the trail from M’Hamid to Erg Zahar and back via Zmaila. Play the journey or choose a stage below.</p>
+          <h2 className="font-serif text-4xl sm:text-5xl">{t("Follow your journey.")}</h2>
+          <p className="max-w-lg text-base leading-7 text-[#6b5945]">{t("Explore each day of the trail from M’Hamid to Erg Zahar and back via Zmaila. Play the journey or choose a stage below.")}</p>
         </div>
       </div>
       <div className="mx-auto grid max-w-7xl lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_380px]">
         <div
           className="relative isolate h-[55vh] min-h-[380px] max-h-[600px] overflow-hidden bg-[#89785d] lg:h-[510px]"
           role="region"
-          aria-label="Interactive trek route map"
+          aria-label={t("Interactive trek route map")}
           style={{ touchAction: "none", cursor: "grab" }}
           onPointerDown={(e) => {
             if ((e.target as Element).closest("button,input,a")) return;
@@ -407,7 +409,7 @@ export default function DesertRouteMap() {
             {data.stops.map((s, i) => {
               const [x, y] = project(points[s.index]);
               return (
-                <g key={s.name} transform={`translate(${x} ${y})`}>
+                <g key={t(s.name)} transform={`translate(${x} ${y})`}>
                   <circle
                     r="8"
                     fill="#fff6df"
@@ -426,8 +428,8 @@ export default function DesertRouteMap() {
                     strokeWidth="3.5"
                     paintOrder="stroke"
                   >
-                    {i === 0 ? "Start" : i === 5 ? "Finish" : `Night ${i}`} ·{" "}
-                    {s.name}
+                    {i === 0 ? t("Start") : i === 5 ? t("Finish") : `${t("Night")} ${i}`} ·{" "}
+                    {t(s.name)}
                   </text>
                 </g>
               );
@@ -441,9 +443,7 @@ export default function DesertRouteMap() {
             />
           </svg>
           {tilesError && ready && (
-            <div className="absolute top-16 left-4 rounded bg-[#2d251a]/80 p-2 text-[10px] text-[#fff1d5]">
-              Some map imagery could not load.
-            </div>
+            <div className="absolute top-16 left-4 rounded bg-[#2d251a]/80 p-2 text-[10px] text-[#fff1d5]"> {t("Some map imagery could not load.")} </div>
           )}
           <div className="absolute bottom-0 right-0 max-w-full bg-[#fff7e8]/90 px-2 py-1 text-[9px] text-[#554431]">
             Imagery © Esri, Vantor, Earthstar Geographics, GIS User Community
@@ -454,29 +454,29 @@ export default function DesertRouteMap() {
             />
             {playing
               ? state.arrived
-                ? "Overnight stop"
+                ? t("Overnight stop")
                 : state.moving
-                  ? "Walking the trail"
-                  : "Preparing to walk"
-              : "Explore the route"}
+                  ? t("Walking the trail")
+                  : t("Preparing to walk")
+              : t("Explore the route")}
           </div>
           <div className="absolute top-5 right-5 flex flex-col gap-2">
             <button
-              aria-label="Zoom in"
+              aria-label={t("Zoom in")}
               onClick={() => map.current?.zoomIn({ duration: 0 })}
               className="rounded-full bg-[#fff5e3] p-3 text-[#71522e] shadow"
             >
               <Plus className="size-4" />
             </button>
             <button
-              aria-label="Zoom out"
+              aria-label={t("Zoom out")}
               onClick={() => map.current?.zoomOut({ duration: 0 })}
               className="rounded-full bg-[#fff5e3] p-3 text-[#71522e] shadow"
             >
               <Minus className="size-4" />
             </button>
             <button
-              aria-label="Show whole route"
+              aria-label={t("Show whole route")}
               onClick={overview}
               className="rounded-full bg-[#fff5e3] p-3 text-[#71522e] shadow"
             >
@@ -490,31 +490,29 @@ export default function DesertRouteMap() {
               className={`flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs shadow ${follow ? "bg-[#bd8e41] text-[#231b11]" : "bg-[#221b12]/90 text-[#fff0ce]"}`}
             >
               <LocateFixed className="size-3.5" />
-              {follow ? "Following traveller" : "Follow traveller"}
+              {follow ? t("Following traveller") : t("Follow traveller")}
             </button>
             <button
               onClick={overview}
               className="flex items-center gap-2 rounded-full border border-white/20 bg-[#221b12]/90 px-4 py-2.5 text-xs text-[#fff0ce]"
             >
-              <Compass className="size-3.5" />
-              Whole trail
-            </button>
+              <Compass className="size-3.5" /> {t("Whole trail")} </button>
           </div>
         </div>
         <aside className="flex flex-col bg-[#2b2117] p-6 text-[#f7ecd6] sm:p-8">
           <div className="flex items-center justify-between text-[10px] tracking-[.2em] text-[#c0a377] uppercase">
-            <span>Day {state.day + 1} of 5</span>
-            <span>{stage.km.toFixed(1)} km</span>
+            <span>{t("Day")} {state.day + 1} {t("of 5")}</span>
+            <span>{number(stage.km.toFixed(1))} km</span>
           </div>
           <div className="my-6 h-px bg-[#b49565]/30" />
           <p className="mb-2 text-[10px] tracking-[.15em] text-[#bca078] uppercase">
-            {stage.from.name}
+            {t(stage.from.name)}
           </p>
           <h2 className="mb-5! font-serif! text-4xl! leading-none! font-normal! text-[#f7ecd6]">
-            {stage.to.name}
+            {t(stage.to.name)}
           </h2>
           <p className="text-sm leading-relaxed text-[#cfbfa7]">
-            {descriptions[state.day]}
+            {t(descriptions[state.day])}
           </p>
           <div className="mt-6 flex items-center gap-3 text-xs text-[#dbb77a]">
             {state.day === 4 ? (
@@ -523,18 +521,16 @@ export default function DesertRouteMap() {
               <Tent className="size-4" />
             )}
             {state.day === 4
-              ? "Recorded finish in the M’Hamid area"
-              : `Night ${state.day + 1} · ${stage.to.name}`}
+              ? t("Recorded finish in the M’Hamid area")
+              : `${t("Night")} ${state.day + 1} · ${t(stage.to.name)}`}
           </div>
           <div className="mt-8 flex items-end justify-between border-t border-[#b49565]/30 pt-6">
             <div>
-              <span className="block text-[9px] tracking-widest text-[#a78b62] uppercase">
-                Distance along track
-              </span>
+              <span className="block text-[9px] tracking-widest text-[#a78b62] uppercase"> {t("Distance along track")} </span>
               <strong className="mt-1 block font-serif text-3xl font-normal">
-                {state.km.toFixed(1)}{" "}
+                {number(state.km.toFixed(1))}{" "}
                 <span className="text-base text-[#bfa77f]">
-                  / {data.totalKm} km
+                  / {number(data.totalKm)} km
                 </span>
               </strong>
             </div>
@@ -542,7 +538,7 @@ export default function DesertRouteMap() {
           </div>
           <div className="mt-6 flex gap-3">
             <button
-              aria-label={playing ? "Pause trek" : "Play trek"}
+              aria-label={playing ? t("Pause trek") : t("Play trek")}
               onClick={() => {
                 if (clock.current >= TOTAL - 1) {
                   clock.current = 0;
@@ -557,10 +553,10 @@ export default function DesertRouteMap() {
               ) : (
                 <Play className="size-4" />
               )}
-              {playing ? "Pause journey" : "Walk the trail"}
+              {playing ? t("Pause journey") : t("Walk the trail")}
             </button>
             <button
-              aria-label="Restart trek"
+              aria-label={t("Restart trek")}
               onClick={() => {
                 clock.current = 0;
                 setTime(0);
@@ -572,10 +568,8 @@ export default function DesertRouteMap() {
               <RotateCcw className="size-4" />
             </button>
           </div>
-          <label className="mt-5 text-[10px] text-[#ba9e76]">
-            Explore the journey
-            <input
-              aria-label="Trek progress"
+          <label className="mt-5 text-[10px] text-[#ba9e76]"> {t("Explore the journey")} <input
+              aria-label={t("Trek progress")}
               type="range"
               min="0"
               max={TOTAL - 1}
@@ -590,14 +584,14 @@ export default function DesertRouteMap() {
           </label>
           <p className="mt-5 text-[10px] leading-relaxed text-[#9f8869]">
             {reduced
-              ? "Automatic motion is off. Select a day or press play to explore."
-              : "Follow each stage at your own pace, or select a day to explore its route and overnight stop. Playback is a compressed overview."}
+              ? t("Automatic motion is off. Select a day or press play to explore.")
+              : t("Follow each stage at your own pace, or select a day to explore its route and overnight stop. Playback is a compressed overview.")}
           </p>
         </aside>
       </div>
       <nav
         className="mx-auto grid max-w-7xl grid-cols-1 gap-2 px-5 py-7 sm:grid-cols-2 sm:px-10 lg:grid-cols-5"
-        aria-label="Choose a trek day"
+        aria-label={t("Choose a trek day")}
       >
         {stages.map((s, i) => (
           <button
@@ -611,10 +605,9 @@ export default function DesertRouteMap() {
                 <i
                   className="size-2 rounded-full"
                   style={{ background: s.color }}
-                />
-                Day {i + 1}
+                /> {t("Day")} {i + 1}
               </span>
-              <span>{s.km.toFixed(1)} km</span>
+              <span>{number(s.km.toFixed(1))} km</span>
             </span>
             <span className="block font-serif text-xl leading-tight">
               {s.from.name.replace(" departure", "")} →{" "}
@@ -624,12 +617,7 @@ export default function DesertRouteMap() {
         ))}
       </nav>
       <footer className="mx-auto max-w-7xl border-t border-[#b39465]/25 px-6 py-6 sm:px-10">
-        <p className="max-w-5xl text-[11px] leading-relaxed text-[#967c58]">
-          Five-day trail overview · Approximately {data.totalKm} km along the
-          recorded route. Overnight markers indicate approximate camp areas. The
-          recorded start and finish are different locations in the M’Hamid area.
-          Caravan symbols show progress and are not to geographic scale.
-        </p>
+        <p className="max-w-5xl text-[11px] leading-relaxed text-[#967c58]"> {t("Five-day trail overview · Approximately")} {number(data.totalKm)} {t("km along the recorded route. Overnight markers indicate approximate camp areas. The recorded start and finish are different locations in the M’Hamid area. Caravan symbols show progress and are not to geographic scale.")} </p>
       </footer>
     </section>
   );

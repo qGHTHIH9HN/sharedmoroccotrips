@@ -6,5 +6,5 @@ export default function RouteChrome({
   children: React.ReactNode;
 }) {
   const path = usePathname();
-  return path === "/" || path === "/journey-preview" ? null : children;
+  return path === "/" || path === "/journey-preview" || path.startsWith("/journey-preview/") ? null : children;
 }
