@@ -405,6 +405,7 @@ export default function DesertRouteMap() {
                 onError={() => setTilesError(true)}
               />
             ))}
+            <polyline points={points.map(p=>project(p).join(',')).join(' ')} fill="none" stroke="#34291a" strokeOpacity=".7" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round"/>
             <>
               {stages.map((s, i) => (
                 <polyline
@@ -442,7 +443,7 @@ export default function DesertRouteMap() {
                   <text
                     x={x > size.w - 160 ? -13 : 13}
                     textAnchor={x > size.w - 160 ? "end" : "start"}
-                    y={i === 0 ? -14 : 5}
+                    y={i === 0 ? 22 : 5}
                     fontSize="11"
                     fontFamily="sans-serif"
                     fontWeight="600"
