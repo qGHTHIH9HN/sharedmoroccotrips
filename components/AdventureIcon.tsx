@@ -1,3 +1,4 @@
+import { useId } from "react";
 export type AdventureKind = "hiking" | "mountains" | "nomad" | "camel" | "camp";
 // Preserve the approved illustration artwork instead of approximating it with paths.
 const frames: Record<AdventureKind, [number, number]> = {
@@ -15,6 +16,7 @@ export default function AdventureIcon({
   className?: string;
 }) {
   const [x, width] = frames[kind];
+  const clipId = useId();
   return (
     <svg
       data-adventure-icon={kind}
@@ -24,7 +26,16 @@ export default function AdventureIcon({
       focusable="false"
       className={`${className} overflow-hidden motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-1 motion-safe:group-hover:scale-[1.03]`}
     >
-      <image href="/adventure-artwork.png" width="2172" height="724" />
+      <defs>
+        <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
+          {kind === "nomad" ? (
+            <path d="M844 140H1298V490H1260V565H844Z" />
+          ) : (
+            <rect x={x} y="140" width={width} height="425" />
+          )}
+        </clipPath>
+      </defs>
+      <image href="/adventure-artwork.png" width="2172" height="724" clipPath={`url(#${clipId})`} />
     </svg>
   );
 }
