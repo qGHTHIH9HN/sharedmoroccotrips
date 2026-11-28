@@ -1,10 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type {
-  Map as GLMap,
-  GeoJSONSource,
-  StyleSpecification,
-} from "maplibre-gl";
+
 import {
   Play,
   Pause,
@@ -25,14 +21,12 @@ import TrekTravellers from "./TrekTravellers";
 type XY = [number, number];
 const points = data.points as [number, number, number][];
 const colors = ["#efb34a", "#f08c5b", "#54d5c5", "#86b5ff", "#ce9bea"];
-const stages = data.stops
-  .slice(1)
-  .map((stop, i) => ({
-    from: data.stops[i],
-    to: stop,
-    km: stop.km - data.stops[i].km,
-    color: colors[i],
-  }));
+const stages = data.stops.slice(1).map((stop, i) => ({
+  from: data.stops[i],
+  to: stop,
+  km: stop.km - data.stops[i].km,
+  color: colors[i],
+}));
 const descriptions = [
   "Leave M’Hamid and walk towards the first overnight stop at Douaib.",
   "Follow the recorded trail from Douaib to the Erg Aït Ounir area.",
@@ -40,16 +34,6 @@ const descriptions = [
   "Leave Erg Zahar and follow the trail towards the overnight stop at Zmaila.",
   "The final stage returns towards M’Hamid, ending at the GPX’s recorded finish point.",
 ];
-const ALL = stages.map((s) => ({
-  type: "Feature" as const,
-  properties: { color: s.color },
-  geometry: {
-    type: "LineString" as const,
-    coordinates: points
-      .slice(s.from.index, s.to.index + 1)
-      .map((p) => p.slice(0, 2)),
-  },
-}));
 const bounds: [XY, XY] = [
   [Math.min(...points.map((p) => p[0])), Math.min(...points.map((p) => p[1]))],
   [Math.max(...points.map((p) => p[0])), Math.max(...points.map((p) => p[1]))],
@@ -87,50 +71,57 @@ function sample(time: number) {
     arrived: t === 1,
   };
 }
-const style: StyleSpecification = {
-  version: 8,
-  sources: {
-    satellite: {
-      type: "raster",
-      tiles: [
-        "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      ],
-      tileSize: 256,
-      attribution:
-        "Imagery © Esri, Vantor, Earthstar Geographics, GIS User Community",
+type Camera = { cx: number; cy: number; zoom: number };
+type MapApi = {
+  project: (p: XY) => { x: number; y: number };
+  fitBounds: (
+    b: [XY, XY],
+    options?: {
+      padding?:
+        number | { top: number; bottom: number; left: number; right: number };
+      maxZoom?: number;
+      duration?: number;
     },
-  },
-  layers: [
-    {
-      id: "base",
-      type: "background",
-      paint: { "background-color": "#8a7859" },
-    },
-    {
-      id: "satellite",
-      type: "raster",
-      source: "satellite",
-      paint: { "raster-saturation": -0.2, "raster-brightness-max": 0.9 },
-    },
-  ],
+  ) => void;
+  jumpTo: (options: { center: XY; zoom?: number }) => void;
+  zoomIn: (options?: unknown) => void;
+  zoomOut: (options?: unknown) => void;
+  resize: () => void;
+};
+function mercator(p: number[]): XY {
+  const lat = (Math.max(-85, Math.min(85, p[1])) * Math.PI) / 180;
+  return [(p[0] + 180) / 360, (1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2];
+}
+const midA = mercator(bounds[0]),
+  midB = mercator(bounds[1]);
+const initialCamera: Camera = {
+  cx: (midA[0] + midB[0]) / 2,
+  cy: (midA[1] + midB[1]) / 2,
+  zoom: 11,
 };
 export default function DesertRouteMap() {
   const host = useRef<HTMLDivElement>(null),
-    map = useRef<GLMap | null>(null),
+    map = useRef<MapApi | null>(null),
     clock = useRef(0),
     shown = useRef(true),
     followRef = useRef(false),
-    readyRef = useRef(false),
-    lastSource = useRef(0);
+    readyRef = useRef(false);
   const [time, setTime] = useState(0),
     [playing, setPlaying] = useState(false),
     [reduced, setReduced] = useState(false),
     [ready, setReady] = useState(false),
-    [failed, setFailed] = useState(false),
+    [camera, setCamera] = useState<Camera>(initialCamera),
+    [tileLoaded, setTileLoaded] = useState(false),
     [tilesError, setTilesError] = useState(false),
     [follow, setFollow] = useState(false),
-    [size, setSize] = useState({ w: 1000, h: 620 }),
-    [, setView] = useState(0);
+    [size, setSize] = useState({ w: 1000, h: 620 });
+  const cameraRef = useRef<Camera>(initialCamera),
+    sizeRef = useRef(size);
+  const drag = useRef<{ x: number; y: number; camera: Camera } | null>(null);
+  function commitCamera(next: Camera) {
+    cameraRef.current = next;
+    setCamera(next);
+  }
   useEffect(() => {
     const q = matchMedia("(prefers-reduced-motion: reduce)");
     const change = () => {
@@ -144,9 +135,65 @@ export default function DesertRouteMap() {
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    const api: MapApi = {
+      project(p) {
+        const [x, y] = mercator(p),
+          c = cameraRef.current,
+          scale = 256 * 2 ** c.zoom;
+        return {
+          x: (x - c.cx) * scale + sizeRef.current.w / 2,
+          y: (y - c.cy) * scale + sizeRef.current.h / 2,
+        };
+      },
+      fitBounds(b, options) {
+        const a = mercator(b[0]),
+          z = mercator(b[1]),
+          d = sizeRef.current,
+          pad = typeof options?.padding === "number" ? options.padding : 80;
+        const zoom = Math.min(
+          options?.maxZoom ?? 17,
+          Math.max(
+            9,
+            Math.log2(
+              Math.min(
+                Math.max(80, d.w - pad * 2) /
+                  Math.max(1e-9, Math.abs(z[0] - a[0])) /
+                  256,
+                Math.max(80, d.h - pad * 2) /
+                  Math.max(1e-9, Math.abs(z[1] - a[1])) /
+                  256,
+              ),
+            ),
+          ),
+        );
+        commitCamera({ cx: (a[0] + z[0]) / 2, cy: (a[1] + z[1]) / 2, zoom });
+      },
+      jumpTo(o) {
+        const [cx, cy] = mercator(o.center);
+        commitCamera({ cx, cy, zoom: o.zoom ?? cameraRef.current.zoom });
+      },
+      zoomIn() {
+        commitCamera({
+          ...cameraRef.current,
+          zoom: Math.min(17, cameraRef.current.zoom + 1),
+        });
+      },
+      zoomOut() {
+        commitCamera({
+          ...cameraRef.current,
+          zoom: Math.max(9, cameraRef.current.zoom - 1),
+        });
+      },
+      resize() {
+        if (!followRef.current) api.fitBounds(bounds);
+      },
+    };
+    map.current = api;
     const resize = new ResizeObserver(([e]) => {
-      setSize({ w: e.contentRect.width, h: e.contentRect.height });
-      map.current?.resize();
+      const d = { w: e.contentRect.width, h: e.contentRect.height };
+      sizeRef.current = d;
+      setSize(d);
+      api.resize();
     });
     resize.observe(el);
     const io = new IntersectionObserver(
@@ -156,103 +203,13 @@ export default function DesertRouteMap() {
       { threshold: 0.15 },
     );
     io.observe(el);
-    let cancelled = false;
-    import("maplibre-gl")
-      .then((gl) => {
-        if (cancelled) return;
-        try {
-          const m = new gl.Map({
-            container: el,
-            style,
-            center: [-5.82, 29.75],
-            zoom: 11,
-            attributionControl: { compact: true },
-            renderWorldCopies: false,
-            maxZoom: 17,
-            minZoom: 9,
-            dragRotate: false,
-            pitchWithRotate: false,
-          });
-          map.current = m;
-          m.scrollZoom.disable();
-          m.getCanvas().setAttribute(
-            "aria-label",
-            "Satellite map of the five-day M’Hamid desert trek",
-          );
-          m.on("move", () => setView((v) => v + 1));
-          m.on("dragstart", () => {
-            followRef.current = false;
-            setFollow(false);
-          });
-          m.on("error", () => setTilesError(true));
-          m.on("load", () => {
-            if (cancelled) return;
-            m.addSource("trek", {
-              type: "geojson",
-              data: { type: "FeatureCollection", features: ALL },
-            });
-            m.addLayer({
-              id: "route-shadow",
-              type: "line",
-              source: "trek",
-              layout: { "line-join": "round", "line-cap": "round" },
-              paint: {
-                "line-color": "#211a11",
-                "line-width": 7,
-                "line-opacity": 0.8,
-              },
-            });
-            m.addLayer({
-              id: "route-days",
-              type: "line",
-              source: "trek",
-              layout: { "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": ["get", "color"], "line-width": 3.5 },
-            });
-            m.addSource("walked", {
-              type: "geojson",
-              data: {
-                type: "Feature",
-                properties: {},
-                geometry: {
-                  type: "LineString",
-                  coordinates: [points[0].slice(0, 2), points[0].slice(0, 2)],
-                },
-              },
-            });
-            m.addLayer({
-              id: "walked-line",
-              type: "line",
-              source: "walked",
-              layout: { "line-join": "round", "line-cap": "round" },
-              paint: {
-                "line-color": "#fff8dc",
-                "line-width": 2,
-                "line-opacity": 0.95,
-              },
-            });
-            m.fitBounds(bounds, {
-              padding: { top: 90, bottom: 95, left: 70, right: 70 },
-              duration: 0,
-            });
-            readyRef.current = true;
-            setReady(true);
-          });
-        } catch {
-          setFailed(true);
-          readyRef.current = true;
-        }
-      })
-      .catch(() => {
-        setFailed(true);
-        readyRef.current = true;
-      });
+    readyRef.current = true;
+    setReady(true);
+    api.fitBounds(bounds);
     return () => {
-      cancelled = true;
       resize.disconnect();
       io.disconnect();
       readyRef.current = false;
-      map.current?.remove();
       map.current = null;
     };
   }, []);
@@ -285,25 +242,6 @@ export default function DesertRouteMap() {
     if (followRef.current) {
       m.jumpTo({ center: location.point });
     }
-    if (
-      time - lastSource.current > 120 ||
-      time < lastSource.current ||
-      !playing
-    ) {
-      lastSource.current = time;
-      const source = m.getSource("walked") as GeoJSONSource | undefined;
-      source?.setData({
-        type: "Feature",
-        properties: {},
-        geometry: {
-          type: "LineString",
-          coordinates: [
-            ...points.slice(0, location.index + 1).map((p) => p.slice(0, 2)),
-            location.point,
-          ],
-        },
-      });
-    }
   }, [
     time,
     ready,
@@ -313,16 +251,11 @@ export default function DesertRouteMap() {
     location.point[1],
   ]);
   function project(p: number[]): XY {
-    if (map.current && ready) {
-      const v = map.current.project(p as XY);
-      return [v.x, v.y];
-    }
-    const pad = 65,
-      x = (p[0] - bounds[0][0]) / (bounds[1][0] - bounds[0][0]),
-      y = (p[1] - bounds[0][1]) / (bounds[1][1] - bounds[0][1]);
+    const [x, y] = mercator(p),
+      scale = 256 * 2 ** camera.zoom;
     return [
-      pad + x * (size.w - pad * 2),
-      size.h - pad - y * (size.h - pad * 2),
+      (x - camera.cx) * scale + size.w / 2,
+      (y - camera.cy) * scale + size.h / 2,
     ];
   }
   const pos = project(location.point);
@@ -330,7 +263,6 @@ export default function DesertRouteMap() {
   function select(day: number, end = false) {
     setPlaying(false);
     clock.current = day * SLOT + (end ? HOLD + TRAVEL : 0);
-    lastSource.current = -10000;
     setTime(clock.current);
     const s = stages[day];
     if (map.current && ready) {
@@ -358,12 +290,34 @@ export default function DesertRouteMap() {
     const yes = !follow;
     followRef.current = yes;
     setFollow(yes);
-    if (yes)
-      map.current?.jumpTo({center: location.point, zoom: 13.5});
+    if (yes) map.current?.jumpTo({ center: location.point, zoom: 13.5 });
   }
+  const tileZoom = Math.floor(camera.zoom),
+    worldSize = 256 * 2 ** camera.zoom,
+    tileSize = worldSize / 2 ** tileZoom;
+  const left = camera.cx * worldSize - size.w / 2,
+    top = camera.cy * worldSize - size.h / 2;
+  const tiles: { x: number; y: number; col: number; row: number }[] = [];
+  for (
+    let row = Math.floor(top / tileSize);
+    row <= Math.floor((top + size.h) / tileSize);
+    row++
+  )
+    for (
+      let col = Math.floor(left / tileSize);
+      col <= Math.floor((left + size.w) / tileSize);
+      col++
+    )
+      if (row >= 0 && row < 2 ** tileZoom && col >= 0 && col < 2 ** tileZoom)
+        tiles.push({
+          x: col * tileSize - left,
+          y: row * tileSize - top,
+          col,
+          row,
+        });
   return (
     <section
-      data-journey-version="gps-walking-v4"
+      data-journey-version="gps-raster-walking-v5"
       className="bg-[#f6eddd] text-[#3d291b]"
     >
       <header className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 border-b border-[#aa8754]/25 px-6 py-5 sm:px-10">
@@ -401,6 +355,36 @@ export default function DesertRouteMap() {
           className="relative isolate h-[64vh] min-h-[470px] max-h-[780px] overflow-hidden bg-[#89785d] lg:h-[700px]"
           role="region"
           aria-label="Interactive trek route map"
+          style={{ touchAction: "none", cursor: "grab" }}
+          onPointerDown={(e) => {
+            if ((e.target as Element).closest("button,input,a")) return;
+            drag.current = {
+              x: e.clientX,
+              y: e.clientY,
+              camera: cameraRef.current,
+            };
+            followRef.current = false;
+            setFollow(false);
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current;
+            if (!d) return;
+            const world = 256 * 2 ** d.camera.zoom;
+            commitCamera({
+              ...d.camera,
+              cx: d.camera.cx - (e.clientX - d.x) / world,
+              cy: d.camera.cy - (e.clientY - d.y) / world,
+            });
+          }}
+          onPointerUp={(e) => {
+            drag.current = null;
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              e.currentTarget.releasePointerCapture(e.pointerId);
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
         >
           <div ref={host} className="absolute inset-0" />
           <svg
@@ -408,22 +392,43 @@ export default function DesertRouteMap() {
             className="pointer-events-none absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
-            {!ready && (
-              <>
-                {stages.map((s, i) => (
-                  <polyline
-                    key={i}
-                    points={points
-                      .slice(s.from.index, s.to.index + 1)
-                      .map((p) => project(p).join(","))
-                      .join(" ")}
-                    fill="none"
-                    stroke={s.color}
-                    strokeWidth="3"
-                  />
-                ))}
-              </>
-            )}
+            {tiles.map((t) => (
+              <image
+                key={`${tileZoom}/${t.row}/${t.col}`}
+                href={`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${tileZoom}/${t.row}/${t.col}`}
+                x={t.x}
+                y={t.y}
+                width={tileSize + 0.5}
+                height={tileSize + 0.5}
+                preserveAspectRatio="none"
+                onLoad={() => setTileLoaded(true)}
+                onError={() => setTilesError(true)}
+              />
+            ))}
+            <>
+              {stages.map((s, i) => (
+                <polyline
+                  key={i}
+                  points={points
+                    .slice(s.from.index, s.to.index + 1)
+                    .map((p) => project(p).join(","))
+                    .join(" ")}
+                  fill="none"
+                  stroke={s.color}
+                  strokeWidth="3"
+                />
+              ))}
+            </>
+            <polyline
+              points={[...points.slice(0, location.index + 1), location.point]
+                .map((p) => project(p).join(","))
+                .join(" ")}
+              fill="none"
+              stroke="#fff8dc"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
             {data.stops.map((s, i) => {
               const [x, y] = project(points[s.index]);
               return (
@@ -460,15 +465,9 @@ export default function DesertRouteMap() {
               facing={facing}
             />
           </svg>
-          {!ready && !failed && (
+          {!tileLoaded && !tilesError && (
             <div className="absolute inset-0 flex items-center justify-center bg-[#2b2418]/40 text-sm text-[#fff1d5]">
               Loading satellite map…
-            </div>
-          )}
-          {failed && (
-            <div className="absolute top-16 left-4 max-w-xs rounded bg-[#2d251a]/90 p-3 text-xs text-[#fff1d5]">
-              Satellite map unavailable in this browser. The GPS route and
-              animation remain visible.
             </div>
           )}
           {tilesError && ready && (
@@ -476,6 +475,9 @@ export default function DesertRouteMap() {
               Some map imagery could not load.
             </div>
           )}
+          <div className="absolute bottom-0 right-0 max-w-full bg-[#fff7e8]/90 px-2 py-1 text-[9px] text-[#554431]">
+            Imagery © Esri, Vantor, Earthstar Geographics, GIS User Community
+          </div>
           <div className="pointer-events-none absolute top-5 left-5 flex items-center gap-2 rounded-full border border-white/20 bg-[#221b12]/85 px-4 py-2 text-[10px] tracking-widest text-[#fff0ce] uppercase">
             <span
               className={`size-1.5 rounded-full ${playing ? "bg-[#d8ae59]" : "bg-[#b8a991]"}`}
@@ -491,14 +493,14 @@ export default function DesertRouteMap() {
           <div className="absolute top-5 right-5 flex flex-col gap-2">
             <button
               aria-label="Zoom in"
-              onClick={() => map.current?.zoomIn({duration: 0})}
+              onClick={() => map.current?.zoomIn({ duration: 0 })}
               className="rounded-full bg-[#fff5e3] p-3 text-[#71522e] shadow"
             >
               <Plus className="size-4" />
             </button>
             <button
               aria-label="Zoom out"
-              onClick={() => map.current?.zoomOut({duration: 0})}
+              onClick={() => map.current?.zoomOut({ duration: 0 })}
               className="rounded-full bg-[#fff5e3] p-3 text-[#71522e] shadow"
             >
               <Minus className="size-4" />
@@ -591,7 +593,6 @@ export default function DesertRouteMap() {
               aria-label="Restart trek"
               onClick={() => {
                 clock.current = 0;
-                lastSource.current = -10000;
                 setTime(0);
                 setPlaying(!reduced);
                 overview();
@@ -612,7 +613,6 @@ export default function DesertRouteMap() {
               onChange={(e) => {
                 setPlaying(false);
                 clock.current = Number(e.target.value);
-                lastSource.current = -10000;
                 setTime(clock.current);
               }}
               className="mt-3 block w-full accent-[#dcb66f]"
