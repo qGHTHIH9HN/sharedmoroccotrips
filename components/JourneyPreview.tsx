@@ -168,14 +168,14 @@ export default function JourneyPreview() {
   }
   return (
     <section
-      data-journey-version="engraved-v2"
+      data-journey-version="photoreal-v3"
       className="bg-[#f6eddd] text-[#3b291a]"
     >
       <header className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-5 border-b border-[#a38354]/20 px-6 py-5 sm:px-12">
         <Link href="/" className="font-serif text-2xl tracking-tight">
           Shared Morocco
           <span className="ml-3 hidden border-l border-[#a38354]/40 pl-3 font-sans text-[9px] tracking-[.2em] text-[#997547] uppercase sm:inline">
-            A journey, illustrated
+            A journey through the Sahara
           </span>
         </Link>
         <Link
@@ -228,10 +228,11 @@ export default function JourneyPreview() {
           <svg
             viewBox="0 0 1400 466.667"
             role="img"
-            aria-label="Detailed gold engraving of a nomad and two camels travelling past a village, palm grove, rocky plateau, dunes and desert camp"
+            aria-label="Photorealistic scene of a nomad leading two camels through a Moroccan desert landscape"
             className="block h-full w-full"
           >
             <defs>
+              <linearGradient id="photo-label-shade" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#241d13" stopOpacity="0"/><stop offset="1" stopColor="#241d13" stopOpacity=".72"/></linearGradient>
               <linearGradient id="route-light">
                 <stop stopColor="#af7d31" />
                 <stop offset="1" stopColor="#dfb569" />
@@ -247,7 +248,7 @@ export default function JourneyPreview() {
               </filter>
             </defs>
             <image
-              href="/journey/landscape-v2.webp"
+              href="/journey/landscape-realistic-v3.webp"
               x="0"
               y="0"
               width="1400"
@@ -274,27 +275,28 @@ export default function JourneyPreview() {
               opacity=".8"
             />
             <g
-              transform={`translate(${state.x - 133} ${ground(state.x) - 99 + bob})`}
+              transform={`translate(${state.x - 170} ${ground(state.x) - 124 + bob})`}
               opacity={fade}
               data-caravan-x={state.x.toFixed(2)}
             >
               <ellipse
-                cx="125"
-                cy="96"
-                rx="103"
+                cx="170"
+                cy="122"
+                rx="137"
                 ry="3.7"
                 fill="#80541e"
                 opacity=".13"
                 filter="url(#caravan-shadow)"
               />
               <image
-                href="/journey/caravan-v2.webp"
-                width="266"
-                height="89"
+                href="/journey/caravan-realistic-v3.webp"
+                width="340"
+                height="113"
                 y="7"
                 preserveAspectRatio="xMidYMid meet"
               />
             </g>
+            <rect x="0" y="395" width="1400" height="72" fill="url(#photo-label-shade)" />
             {stops.map((s, i) => (
               <g key={s.name}>
                 <circle
@@ -320,7 +322,7 @@ export default function JourneyPreview() {
                   x={s.x}
                   y="452"
                   textAnchor="middle"
-                  fill={state.stage === i ? "#684519" : "#9c7f59"}
+                  fill={state.stage === i ? "#fff0d5" : "#f0dfc4"}
                   fontFamily="Georgia,serif"
                   fontSize="15"
                 >
@@ -332,7 +334,7 @@ export default function JourneyPreview() {
         </div>
         <div className="pointer-events-none absolute top-5 left-5 flex items-center gap-2 rounded-full border border-[#bc9b68]/30 bg-[#fff5e5]/85 px-3 py-2 text-[9px] tracking-widest text-[#8f6c37] uppercase">
           <Wind className="size-3" />
-          An illustrated desert journey
+          Explore the Sahara in motion
         </div>
       </div>
       <div className="mx-auto max-w-[1440px] px-5 sm:px-12">
@@ -439,9 +441,9 @@ export default function JourneyPreview() {
       <footer className="border-t border-[#a38354]/20 bg-[#eadcc5]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-7 px-6 py-7 sm:px-12">
           <p className="max-w-xl text-[10px] leading-relaxed text-[#987c57]">
-            Interactive style preview · Illustrative stops and AI-created
-            engraving, not a geographical map or confirmed itinerary. The final
-            route will follow your chosen trek.
+            Interactive style preview · AI-created photorealistic scenery and caravan,
+            with illustrative stops. Not photographs of an actual departure or a
+            geographical map. The final route will follow your chosen trek.
           </p>
           <Link
             href="/contact-us"
