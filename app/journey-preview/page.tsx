@@ -1,3 +1,4 @@
+import "maplibre-gl/dist/maplibre-gl.css";
 import JourneyPreview from "@/components/JourneyPreview";
 export const metadata = {
   title: "Animated desert journey preview",
