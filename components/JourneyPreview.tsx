@@ -137,7 +137,7 @@ export default function JourneyPreview() {
     ),
   );
   const bob = state.moving && !reduced ? Math.sin(time / 180) * 1.1 : 0;
-  const fade =
+  const fade = !playing || reduced ? 1 :
     state.stage === 4 && state.local > 7400
       ? Math.max(0, (8000 - state.local) / 600)
       : state.stage === 0 && state.local < 600
