@@ -323,11 +323,11 @@ export default function DesertRouteMap() {
     >
       <div className="mx-auto max-w-7xl px-6 pt-4 pb-7 sm:px-10">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <h2 className="font-serif text-4xl sm:text-5xl">{t("Follow your journey.")}</h2>
+          <h2 className="font-serif! text-4xl! leading-[1.08]! sm:text-5xl!">{t("Follow your journey.")}</h2>
           <p className="max-w-lg text-base leading-7 text-[#6b5945]">{t("Explore each day of the trail from M’Hamid to Erg Zahar and back via Zmaila. Play the journey or choose a stage below.")}</p>
         </div>
       </div>
-      <div className="mx-auto grid max-w-7xl lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_380px]">
+      <div className="mx-auto grid max-w-7xl overflow-hidden border-y border-[#b9996d]/35 lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_380px]">
         <div
           className="relative isolate h-[55vh] min-h-[380px] max-h-[600px] overflow-hidden bg-[#89785d] lg:h-[510px]"
           role="region"

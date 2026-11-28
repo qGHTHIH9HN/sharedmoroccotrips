@@ -7,7 +7,7 @@ const keys=new Set(Object.keys(dictionaries.en));
 if(keys.size!==rows.length)throw Error('Duplicate translation keys');
 for(const row of rows)if(row.length!==5||row.some(value=>!value.trim()))throw Error('Incomplete translation: '+row[0]);
 const permitted=new Set(['Shared Morocco','Erg Zahar.','km','Imagery © Esri, Vantor, Earthstar Geographics, GIS User Community']);
-for(const name of ['JourneyPreview','TrekItinerary','DesertRouteMap']){
+for(const name of ['JourneyPreview','TrekItinerary','DesertRouteMap','TrekPlanning']){
  const path='components/'+name+'.tsx',source=fs.readFileSync(path,'utf8');
  const ast=ts.createSourceFile(path,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  function visit(node){
