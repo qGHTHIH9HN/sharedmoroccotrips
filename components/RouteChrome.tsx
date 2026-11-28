@@ -5,5 +5,6 @@ export default function RouteChrome({
 }: {
   children: React.ReactNode;
 }) {
-  return usePathname() === "/" ? null : children;
+  const path = usePathname();
+  return path === "/" || path === "/journey-preview" ? null : children;
 }
