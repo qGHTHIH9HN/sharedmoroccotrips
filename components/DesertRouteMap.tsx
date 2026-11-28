@@ -111,7 +111,6 @@ export default function DesertRouteMap() {
     [reduced, setReduced] = useState(false),
     [ready, setReady] = useState(false),
     [camera, setCamera] = useState<Camera>(initialCamera),
-    [tileLoaded, setTileLoaded] = useState(false),
     [tilesError, setTilesError] = useState(false),
     [follow, setFollow] = useState(false),
     [size, setSize] = useState({ w: 1000, h: 620 });
@@ -401,7 +400,6 @@ export default function DesertRouteMap() {
                 width={tileSize + 0.5}
                 height={tileSize + 0.5}
                 preserveAspectRatio="none"
-                onLoad={() => setTileLoaded(true)}
                 onError={() => setTilesError(true)}
               />
             ))}
@@ -466,11 +464,6 @@ export default function DesertRouteMap() {
               facing={facing}
             />
           </svg>
-          {!tileLoaded && !tilesError && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#2b2418]/40 text-sm text-[#fff1d5]">
-              Loading satellite map…
-            </div>
-          )}
           {tilesError && ready && (
             <div className="absolute top-16 left-4 rounded bg-[#2d251a]/80 p-2 text-[10px] text-[#fff1d5]">
               Some map imagery could not load.
