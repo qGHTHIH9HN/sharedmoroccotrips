@@ -15,7 +15,6 @@ import {
   Tent,
   MapPin,
 } from "lucide-react";
-import Link from "next/link";
 import data from "@/lib/trek-route.json";
 import TrekTravellers from "./TrekTravellers";
 type XY = [number, number];
@@ -316,42 +315,19 @@ export default function DesertRouteMap() {
         });
   return (
     <section
-      data-journey-version="gps-raster-walking-v5"
+      id="journey-map"
+      data-journey-version="gps-editorial-v6"
       className="bg-[#f6eddd] text-[#3d291b]"
     >
-      <header className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 border-b border-[#aa8754]/25 px-6 py-5 sm:px-10">
-        <Link href="/" className="font-serif text-2xl">
-          Shared Morocco
-          <span className="ml-4 hidden border-l border-[#aa8754]/35 pl-4 font-sans text-[9px] tracking-[.2em] text-[#9c7b4c] uppercase sm:inline">
-            Journeys on foot
-          </span>
-        </Link>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-xs text-[#8c6c42]"
-        >
-          <ArrowLeft className="size-3" />
-          Back to the website
-        </Link>
-      </header>
-      <div className="mx-auto max-w-[1600px] px-5 pt-9 pb-7 sm:px-10">
-        <p className="mb-3 text-[10px] tracking-[.28em] text-[#a17940] uppercase">
-          M’Hamid · Five days in the desert
-        </p>
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <h1 className="mb-0! font-serif! text-5xl! leading-none! font-normal! sm:text-[65px]!">
-            Follow the{" "}
-            <span className="italic text-[#a17940]">real trail.</span>
-          </h1>
-          <p className="max-w-md text-xs leading-relaxed text-[#8c7355]">
-            From Douaib to Erg Zahar and back via Zmaila. Explore the recorded
-            GPS trail, with a walking traveller and caravan.
-          </p>
+      <div className="mx-auto max-w-7xl px-6 pt-4 pb-7 sm:px-10">
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <h2 className="font-serif text-4xl sm:text-5xl">Follow your journey.</h2>
+          <p className="max-w-lg text-base leading-7 text-[#6b5945]">Explore each day of the trail from M’Hamid to Erg Zahar and back via Zmaila. Play the journey or choose a stage below.</p>
         </div>
       </div>
-      <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_380px]">
+      <div className="mx-auto grid max-w-7xl lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_380px]">
         <div
-          className="relative isolate h-[64vh] min-h-[470px] max-h-[780px] overflow-hidden bg-[#89785d] lg:h-[700px]"
+          className="relative isolate h-[55vh] min-h-[380px] max-h-[600px] overflow-hidden bg-[#89785d] lg:h-[510px]"
           role="region"
           aria-label="Interactive trek route map"
           style={{ touchAction: "none", cursor: "grab" }}
@@ -620,7 +596,7 @@ export default function DesertRouteMap() {
         </aside>
       </div>
       <nav
-        className="mx-auto grid max-w-[1600px] grid-cols-1 gap-2 px-5 py-7 sm:grid-cols-2 sm:px-10 lg:grid-cols-5"
+        className="mx-auto grid max-w-7xl grid-cols-1 gap-2 px-5 py-7 sm:grid-cols-2 sm:px-10 lg:grid-cols-5"
         aria-label="Choose a trek day"
       >
         {stages.map((s, i) => (
@@ -647,7 +623,7 @@ export default function DesertRouteMap() {
           </button>
         ))}
       </nav>
-      <footer className="mx-auto max-w-[1600px] border-t border-[#b39465]/25 px-6 py-6 sm:px-10">
+      <footer className="mx-auto max-w-7xl border-t border-[#b39465]/25 px-6 py-6 sm:px-10">
         <p className="max-w-5xl text-[11px] leading-relaxed text-[#967c58]">
           Five-day trail overview · Approximately {data.totalKm} km along the
           recorded route. Overnight markers indicate approximate camp areas. The

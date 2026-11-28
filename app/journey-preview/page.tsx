@@ -1,6 +1,6 @@
 import JourneyPreview from "@/components/JourneyPreview";
 export const metadata = {
-  title: "Animated desert journey preview",
+  title: "Five-day Erg Zahar trek from M’Hamid",
   robots: { index: false, follow: false },
 };
 export default function Page() {
