@@ -1,5 +1,6 @@
 import "server-only";
 import sanitizeHtml from "sanitize-html";
+import { catalogueImage } from "./shared-admin.mjs";
 export const origin = "https://www.moroccotourmarrakech.com";
 export const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export type Row = {
@@ -70,19 +71,7 @@ export async function tour(slug: string, lang = "en"): Promise<Tour | null> {
   return (await r.json()).service;
 }
 export function image(path: unknown) {
-  const s = String(path || "");
-  if (!s) return "";
-  const cleanPath = s.replace(/^\//, "");
-  const u = new URL(
-    cleanPath.startsWith("assets/") ? "public/" + cleanPath : s,
-    origin + "/",
-  );
-  return u.protocol === "https:" &&
-    ["www.moroccotourmarrakech.com", "moroccotourmarrakech.com"].includes(
-      u.hostname,
-    )
-    ? u.href
-    : "";
+  return catalogueImage(path, endpoint);
 }
 export function route(s: Row) {
   const base = String(s.url_base || "tour").replace(/^\/+|\/+$/g, "");
